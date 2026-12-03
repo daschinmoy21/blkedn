@@ -15,6 +15,7 @@
     ./hw/sleep.nix
     ./hw/laptop-keyboard.nix
     ./host/virtualization.nix
+    ./gaming/fortnite.nix
   ];
 
   # NOTE: do NOT override openldap here. It sits under easyeffects via

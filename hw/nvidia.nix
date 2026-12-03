@@ -24,7 +24,9 @@
     open = true;
 
     nvidiaSettings = true;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
+    # The Fortnite/EAC entry runs a prebuilt kernel with no nvidiaPackages and
+    # sets its own pinned driver (gaming/fortnite.nix).
+    package = lib.mkIf (!config.blkedn.eacSession) config.boot.kernelPackages.nvidiaPackages.stable;
 
     prime = {
       offload = {

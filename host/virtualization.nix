@@ -80,6 +80,7 @@
   # Kernel modules for KVM and VFIO
   boot.kernelModules = ["kvm-intel" "vfio-pci"];
 
-  # Kernel params for Intel IOMMU
-  boot.kernelParams = ["intel_iommu=on" "iommu=pt"];
+  # Kernel params for Intel IOMMU. iommu=pt (passthrough) is dropped in the
+  # Fortnite/EAC entry: EAC v2 requires iommu.passthrough=0 (gaming/fortnite.nix).
+  boot.kernelParams = ["intel_iommu=on"] ++ lib.optional (!config.blkedn.eacSession) "iommu=pt";
 }

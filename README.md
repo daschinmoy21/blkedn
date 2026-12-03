@@ -68,6 +68,9 @@ host/
   greeter.nix      — SDDM (greetd disabled); theme via qylock
   virtualization.nix — libvirt, Docker, Podman, IOMMU
   user-settings.nix  — user, groups, session env
+  secureboot.nix   — Secure Boot via Lanzaboote (off until keys exist)
+gaming/
+  fortnite.nix     — Fortnite / EAC v2 boot entry (CachyOS-signed kernel + NVIDIA); see FORTNITE.md
 hw/
   nvidia.nix       — NVIDIA + Intel PRIME offload
   sleep.nix        — S3 sleep fixes
@@ -83,6 +86,11 @@ apps/
 tools/
   hotspot/hotspot  — CLI source (up/down/tui/config)
 ```
+
+### Fortnite (Easy Anti-Cheat v2)
+
+Separate CachyOS-signed boot entry with the RTX 4050 working, plus Secure Boot via
+Lanzaboote. Setup walkthrough: **[FORTNITE.md](./FORTNITE.md)**.
 
 ### Binary caches
 
