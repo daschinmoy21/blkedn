@@ -14,6 +14,7 @@
     ./services.nix
     ./yt-cookies.nix
     ./user-settings.nix
+    ./secureboot.nix
     # ./priv/priv.nix
   ];
 }

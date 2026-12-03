@@ -49,6 +49,23 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # Fortnite / EAC Linux v2: CachyOS' prebuilt, signed EAC kernel + boot entry.
+    # Deliberately NOT following nixpkgs: the kernel is a binary repackage. See gaming/fortnite.nix.
+    nix-cachyos-kernel-eac.url = "github:nonetrix/nix-cachyos-kernel-eac";
+
+    # Secure Boot (host/secureboot.nix, off until keys exist). Needed for the EAC entry.
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Epic's EAC service helper, captured locally (never committed). Uncomment once
+    # ~/eac-setup/EasyAntiCheat_EOS_Setup exists, then `nix flake lock`.
+    # eacSetup = {
+    #   url = "path:/home/crimxnhaze/eac-setup";
+    #   flake = false;
+    # };
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
