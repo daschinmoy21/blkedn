@@ -1,0 +1,76 @@
+Keep the selection when an :AvanteEdit response has no code, and accept
+markdown fences as well as <code> tags (ACP agents answer in markdown).
+
+diff --git a/lua/avante/selection.lua b/lua/avante/selection.lua
+index 9bfd23d..f23b511 100644
+--- a/lua/avante/selection.lua
++++ b/lua/avante/selection.lua
+@@ -142,10 +142,12 @@ function Selection:submit_input(input)
+   ---@type AvanteLLMStartCallback
+   local function on_start(_) end
+ 
+-  ---@type AvanteLLMChunkCallback
+-  local function on_chunk(chunk)
+-    full_response = full_response .. chunk
+-    local response_lines_ = vim.split(full_response, "\n")
++  local applied = false
++
++  ---@param response string
++  ---@return string[]
++  local function extract_code_lines(response)
++    local response_lines_ = vim.split(response, "\n")
+     local response_lines = {}
+     local in_code_block = false
+     local line_processed
+@@ -162,6 +164,33 @@ function Selection:submit_input(input)
+         table.insert(response_lines, line)
+       end
+     end
++    if #response_lines > 0 then
++      -- Drop markdown fences the model put inside <code>.
++      if response_lines[1]:match("^%s*```") then table.remove(response_lines, 1) end
++      if #response_lines > 0 and response_lines[#response_lines]:match("^%s*```%s*$") then
++        table.remove(response_lines)
++      end
++      return response_lines
++    end
++    -- ACP agents ignore the <code> format and answer in markdown: use the first fenced block.
++    local in_fence = false
++    for _, line in ipairs(response_lines_) do
++      if line:match("^%s*```") then
++        if in_fence then break end
++        in_fence = true
++      elseif in_fence then
++        table.insert(response_lines, line)
++      end
++    end
++    return response_lines
++  end
++
++  ---@type AvanteLLMChunkCallback
++  local function on_chunk(chunk)
++    full_response = full_response .. chunk
++    local response_lines = extract_code_lines(full_response)
++    -- Leave the selection untouched until the response actually contains code.
++    if #response_lines == 0 then return end
+     if #response_lines == 1 then
+       local first_line = response_lines[1]
+       local first_line_indentation = Utils.get_indentation(first_line)
+@@ -174,6 +203,7 @@ function Selection:submit_input(input)
+     end
+     pcall(function() api.nvim_buf_set_lines(self.code_bufnr, start_line - 1, finish_line, true, response_lines) end)
+     finish_line = start_line + #response_lines - 1
++    applied = true
+   end
+ 
+   ---@type AvanteLLMStopCallback
+@@ -191,6 +221,9 @@ function Selection:submit_input(input)
+     end
+     if self.prompt_input then self.prompt_input:stop_spinner() end
+     vim.defer_fn(function() self:close_editing_input() end, 0)
++    if not applied then
++      Utils.warn("No code found in the response; the selection was left unchanged", { title = "Avante" })
++    end
+     Utils.debug("full response:", full_response)
+   end
+ 

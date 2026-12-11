@@ -95,6 +95,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Delta (Zed's AI coding app), official prebuilt binaries. Must follow our nixpkgs: it dlopens
+    # system Mesa from /run/opengl-driver, and an older pinned glibc fails with "GLIBC_… not found"
+    # / "No GPU adapters found". Update with `nix flake update delta`.
+    delta = {
+      url = "github:zed-industries/delta-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # BitChord: the AppImage the fork's GitHub Actions publishes as a rolling prerelease on every
     # push to main. Fetched during the rebuild; `nh os switch -U bitchord-appimage` (the `build`
     # alias) or `-u` (the `update` alias) pull a newer one. See apps/bitchord.nix.
@@ -118,19 +126,24 @@
     };
   };
 
-  outputs = {nixpkgs, ...} @ inputs: let
+  outputs = {self, nixpkgs, ...} @ inputs: let
     system = "x86_64-linux";
   in {
     formatter.${system} = nixpkgs.legacyPackages.${system}.alejandra;
 
     # Expose the local package for `nix build` and `nix-update --flake`.
-    packages.${system}.t3code-nightly =
-      nixpkgs.legacyPackages.${system}.callPackage ./pkgs/t3code-nightly.nix {};
+    packages.${system} = {
+      t3code-nightly = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/t3code-nightly.nix {};
+      ai-usagebar = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/ai-usagebar.nix {};
+    };
 
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
       specialArgs = {inherit inputs;};
       modules = [
         {nixpkgs.hostPlatform = system;}
+        # Stamp the git commit into the system so `nixos-version --configuration-revision`
+        # tells which commit is running (ends in -dirty if built with uncommitted changes).
+        {system.configurationRevision = self.rev or self.dirtyRev or null;}
         ./configuration.nix
         inputs.home-manager.nixosModules.home-manager
         inputs.niri.nixosModules.niri

@@ -30,11 +30,11 @@
 }:
 stdenv.mkDerivation rec {
   pname = "tern";
-  version = "0.5.3";
+  version = "0.9.50";
 
   src = requireFile {
     name = "Tern-${version}-linux-x86_64.tar.gz";
-    hash = "sha256-ROZMeGXsA/OQU6mhwNsUSXjhFiiH4v99WJQiDxD2mSw=";
+    hash = "sha256-K+lB03uwHHoGbau2kUCdv5MAG+kjrE4qvGf76OlD6Xc=";
     message = ''
       Add the tarball to the store:
         nix store add-file --name Tern-${version}-linux-x86_64.tar.gz ~/Tern-${version}-linux-x86_64.tar.gz

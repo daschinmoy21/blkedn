@@ -32,7 +32,8 @@
       vscode-icons-team.vscode-icons
       esbenp.prettier-vscode
       yzhang.markdown-all-in-one
-      yzane.markdown-pdf
+      # Use the system chromium instead of pulling in ungoogled-chromium
+      (yzane.markdown-pdf.override {ungoogled-chromium = pkgs.chromium;})
       tomoki1207.pdf
       fill-labs.dependi
       ms-python.python

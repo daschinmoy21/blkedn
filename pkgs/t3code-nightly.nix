@@ -23,11 +23,11 @@
 }: let
   pname = "t3code-nightly";
   # Full nightly version (date + build suffix); asset names use it verbatim.
-  version = "0.0.46-nightly.20261006.2735";
+  version = "0.1.7-nightly.20261103.4119";
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/T3-Code-${version}-x86_64.AppImage";
-    hash = "sha256-ocMS9u3tHYOEsgRDbsLNbNQra/L7N0mlKViXF6Yoglc=";
+    hash = "sha256-FTAzyBkyzgEfuO0Q+IiW9PanwNUEepuI8HPp9Lo1Ty4=";
   };
 
   contents = appimageTools.extract {inherit pname version src;};

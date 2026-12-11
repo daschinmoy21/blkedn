@@ -133,6 +133,7 @@ hotspot down
 |--------|----------------|
 | `hotspot up` / `down` | Start / stop the AP |
 | `hotspot status` | SSID, ifaces, AP IP, client count |
+| `hotspot clients` | Connected devices: name, IP, MAC, signal, time connected |
 | `hotspot tui` | Interactive menu (fzf) |
 | `hotspot config` | Show config (`~/.config/hotspot/config`) |
 | `hotspot config set k=v` | Set keys (`ssid`, `password`, `band`, …) |

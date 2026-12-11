@@ -38,13 +38,34 @@
       tldraw-offline = final.callPackage ./pkgs/tldraw-offline.nix {};
       recordly = final.callPackage ./pkgs/recordly.nix {};
       tern = final.callPackage ./pkgs/tern.nix {};
+      # Prebuilt upstream AppImage (see pkgs/eden.nix).
+      eden = final.callPackage ./pkgs/eden.nix {};
       aula-f75 = final.callPackage ./pkgs/aula-f75.nix {};
+      ai-usagebar = final.callPackage ./pkgs/ai-usagebar.nix {};
       laptop-kbd = final.callPackage ./pkgs/laptop-kbd.nix {};
+      # Ahead of nixpkgs (1.0.77). Latest: `curl -fsSL https://x.ai/cli/stable`;
+      # hash: nix-prefetch-url https://x.ai/cli/grok-<ver>-linux-x86_64
+      # Drop once nixpkgs catches up.
+      grok-build = prev.grok-build.overrideAttrs (_: rec {
+        version = "1.0.97";
+        src = prev.fetchurl {
+          url = "https://x.ai/cli/grok-${version}-linux-x86_64";
+          hash = "sha256-Naae89TUgOXEyuGZ/gfDnqqWEM96a1In13oi9KK1AnA=";
+        };
+      });
+      # Only the "Iosevka Nerd Font" family that fontconfig/GTK use; drops the
+      # Mono and Propo variants (keeps ~380 MiB of 1.1 GiB).
+      iosevka-nerd-font = prev.runCommand "iosevka-nerd-font-${prev.nerd-fonts.iosevka.version}" {} ''
+        mkdir -p $out/share/fonts/truetype/NerdFonts/Iosevka
+        cp ${prev.nerd-fonts.iosevka}/share/fonts/truetype/NerdFonts/Iosevka/IosevkaNerdFont-*.ttf \
+          $out/share/fonts/truetype/NerdFonts/Iosevka/
+      '';
     })
   ];
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 2;
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Use latest kernel.
@@ -60,6 +81,12 @@
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
+  # OnlyOffice still depends on GTK2, marked broken pending removal in 27.05.
+  # Keep the exception scoped to GTK2 and retain its deprecation warning.
+  nixpkgs.config.problems.handlers."gtk+".broken = "warn";
+  # Required before any androidenv composition (Studio's SDK passthru included).
+  # Otherwise evaluation throws the Android SDK EULA.
+  nixpkgs.config.android_sdk.accept_license = true;
 
   # allow Insecure Packages
   # electron-40: winboat; electron-36: leftover Electron apps still on that pin

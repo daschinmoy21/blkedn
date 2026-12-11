@@ -35,4 +35,11 @@
       nvidiaBusId = "PCI:1:0:0";
     };
   };
+
+  # Default ~1 GB shader cache evicts DXVK/vkd3d pipelines, so games
+  # recompile shaders every launch. Raise to 10 GB and skip cleanup.
+  environment.sessionVariables = {
+    __GL_SHADER_DISK_CACHE_SIZE = "10737418240";
+    __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
+  };
 }

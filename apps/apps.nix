@@ -8,6 +8,7 @@
     ./virt.nix
     ./hotspot.nix
     ./bitchord.nix
+    ./ai-usagebar.nix
   ];
 
   programs = {

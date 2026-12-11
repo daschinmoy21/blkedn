@@ -1,9 +1,40 @@
 {
   inputs,
+  lib,
   pkgs,
   ...
-}: {
+}: let
+  agentPackages = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+
+  # Runtime dependencies omitted by nvf's pinned Avante package.
+  mega-logging = pkgs.vimUtils.buildVimPlugin {
+    pname = "mega.logging";
+    version = "1.1.6";
+    src = pkgs.fetchFromGitHub {
+      owner = "ColinKennedy";
+      repo = "mega.logging";
+      rev = "194ad8c300186e73c3eb1ebeb3ede42eb219be3b";
+      hash = "sha256-hV7uJyu0XszGLOvcRcDNDE9P6d8GTxBX+la1lQVxx2s=";
+    };
+  };
+  mega-cmdparse = pkgs.vimUtils.buildVimPlugin {
+    pname = "mega.cmdparse";
+    version = "1.2.1";
+    src = pkgs.fetchFromGitHub {
+      owner = "ColinKennedy";
+      repo = "mega.cmdparse";
+      rev = "6eafaaec19e8c99717f099df8542a0275be258d6";
+      hash = "sha256-CwsAxuRnhrGqzmWfPEW0ZX4ohWZ7bNpCYbKYCpDLw60=";
+    };
+    dependencies = [mega-logging];
+  };
+in {
   imports = [inputs.nvf.homeManagerModules.default];
+
+  home.packages = [
+    agentPackages.codex-acp
+    agentPackages.claude-agent-acp
+  ];
 
   programs.nvf = {
     enable = true;
@@ -194,6 +225,34 @@
         enable = true;
       };
 
+      assistant.avante-nvim = {
+        enable = true;
+        setupOpts.provider = "codex";
+        setupOpts.acp_providers = {
+          codex.command = "${agentPackages.codex-acp}/bin/codex-acp";
+          claude-code = {
+            command = "${agentPackages.claude-agent-acp}/bin/claude-agent-acp";
+            # Use the Nix-packaged backend instead of a downloaded CLI binary.
+            env = {
+              CLAUDE_CODE_EXECUTABLE = "${agentPackages.claude-code}/bin/claude";
+              ACP_PATH_TO_CLAUDE_CODE_EXECUTABLE = "${agentPackages.claude-code}/bin/claude";
+            };
+          };
+        };
+      };
+
+      # nvf now loads nixpkgs' avante-nvim directly as a lazy plugin, so patch it here.
+      lazy.plugins."avante.nvim".package = lib.mkForce (pkgs.vimPlugins.avante-nvim.overrideAttrs (old: {
+        dependencies = (old.dependencies or []) ++ [mega-cmdparse];
+        # <leader>ae with ACP agents: upstream empty-prompt fix + never wipe the selection.
+        patches =
+          (old.patches or [])
+          ++ [
+            ./avante-acp-edit-empty-prompt.patch
+            ./avante-edit-keep-selection.patch
+          ];
+      }));
+
       spellcheck = {
         enable = true;
         languages = ["en"];
@@ -207,6 +266,9 @@
       lsp = {
         enable = true;
         formatOnSave = true;
+        # Tailwind classes in heex/tsx/css (Phoenix + React); only attaches
+        # when a tailwind config / dep is found in the project
+        presets.tailwindcss-language-server.enable = true;
         lspkind = {
           enable = false;
         };
@@ -251,12 +313,6 @@
         python = {
           enable = true;
         };
-        r = {
-          enable = true;
-          lsp = {
-            enable = true;
-          };
-        };
         markdown = {
           enable = true;
         };
@@ -269,6 +325,22 @@
           extensions.ts-error-translator = {
             enable = true;
           };
+        };
+        # React (.tsx/.jsx) — nvf splits these out of the typescript module
+        tsx = {
+          enable = true;
+          lsp.servers = ["typescript-language-server" "emmet-ls"];
+          format.type = ["prettier"];
+        };
+        # Phoenix: elixir-ls + elixir/heex/eex treesitter
+        elixir = {
+          enable = true;
+        };
+        json = {
+          enable = true;
+        };
+        toml = {
+          enable = true;
         };
         html = {
           enable = true;
@@ -511,6 +583,22 @@
       comments = {
         comment-nvim.enable = true;
       };
+
+      # Comment.nvim (unmaintained) expects get_parser to throw when a buffer
+      # has no treesitter parser; nvim 0.12 returns nil instead, so gc/gcc
+      # failed with "[Comment.nvim] nil". Fall back to the filetype table.
+      luaConfigRC.comment-nvim-no-parser = ''
+        local ok, cft = pcall(require, "Comment.ft")
+        if ok then
+          local calculate = cft.calculate
+          cft.calculate = function(ctx)
+            if not vim.treesitter.get_parser(0, nil, { error = false }) then
+              return cft.get(vim.bo.filetype, ctx.ctype)
+            end
+            return calculate(ctx)
+          end
+        end
+      '';
 
       extraPlugins = with pkgs.vimPlugins; {
         leetcode = {

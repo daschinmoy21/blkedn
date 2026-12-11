@@ -15,7 +15,7 @@
     enable = true;
     font = {
       name = "Iosevka Nerd Font";
-      package = pkgs.nerd-fonts.iosevka;
+      package = null; # installed system-wide in host/services.nix
       size = 12;
     };
 

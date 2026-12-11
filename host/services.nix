@@ -41,7 +41,7 @@
   # (NM shared mode) only needs dnsmasq's DHCP + DNS; NAT forwarding is
   # unaffected since the NixOS firewall doesn't filter FORWARD.
   networking.firewall.interfaces.wlp0s20f3 = {
-    allowedUDPPorts = [53 67];
+    allowedUDPPorts = [53 67 5353]; # 5353: mDNS for adb wireless pairing/discovery
     allowedTCPPorts = [53];
   };
 
@@ -104,6 +104,12 @@
     ];
   };
 
+  # Speech-dispatcher without mbrola voices (~630 MiB); espeak-ng's own voices
+  # still work. Scoped to the service so nothing else linking speechd rebuilds.
+  services.speechd.package = pkgs.speechd.override {
+    espeak = pkgs.espeak-ng.override {mbrolaSupport = false;};
+  };
+
   # Configure keymap in X11
   services.xserver.xkb = {
     layout = "us";
@@ -113,7 +119,7 @@
   # Fonts
   fonts = {
     packages = with pkgs; [
-      nerd-fonts.iosevka
+      iosevka-nerd-font # slimmed nerd-fonts.iosevka, see overlay in configuration.nix
       noto-fonts
       noto-fonts-cjk-sans
       noto-fonts-cjk-serif
@@ -159,7 +165,7 @@
     # So bare `nh os switch` works (sets NH_FLAKE)
     flake = "/home/crimxnhaze/blkedn";
     clean.enable = true;
-    clean.extraArgs = "--keep-since 7d --keep 5";
+    clean.extraArgs = "--keep 2 --keep-since 0s";
   };
 
   # Automatic Nix Store Management - Handling Garbage collection w/ nh's functions above

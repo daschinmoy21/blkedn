@@ -80,6 +80,12 @@ in {
       commandLineArgs = "--password-store=gnome-libsecret";
     })
     qemu # Cowork's micro-VM expects qemu-system-x86_64 on PATH
+    # Android Studio stable. The FHS wrapper is what lets the emulator's
+    # prebuilt binaries start. AVDs and system images are created in the IDE
+    # and stored in ~/Android/Sdk. tiling_wm sets
+    # _JAVA_AWT_WM_NONREPARENTING so the window maps under niri.
+    (androidStudioPackages.override {tiling_wm = true;}).stable
+    android-tools # adb and fastboot
     appimage-run
 
     heliumCdp
@@ -87,6 +93,7 @@ in {
     uv
     virtiofsd
     zed-editor
+    code-cursor
     feishin
     chromium
 
@@ -182,11 +189,25 @@ in {
     tldraw-offline
     recordly
     tern
+    eden
     aula-f75
+    # Noctalia "AI Usage" plugin backend (overlay, pkgs/ai-usagebar.nix)
+    ai-usagebar
     brave-origin
     winboat
     opencode-desktop
-    inputs.llm-agents-desktop.packages.${system}.hermes-desktop
+    # hermes-agent pins prompt-toolkit/markdown with ==; our nixpkgs moved past
+    # them (3.0.53 / 3.10.3). Drop once llm-agents relaxes these upstream.
+    (inputs.llm-agents-desktop.packages.${system}.hermes-desktop.override {
+      hermes-agent = let
+        hermes = inputs.llm-agents-desktop.packages.${system}.hermes-agent;
+      in
+        hermes.override {
+          hermes-agent-unwrapped = hermes.unwrapped.overridePythonAttrs (old: {
+            pythonRelaxDeps = (old.pythonRelaxDeps or []) ++ ["prompt_toolkit" "markdown"];
+          });
+        };
+    })
 
     # manage / query binary caches (`cachix use …` when experimenting)
     cachix
@@ -213,6 +234,8 @@ in {
 
   programs = {
     fish.enable = true;
+    # Installs KDE Connect and opens its TCP/UDP ports (1714-1764).
+    kdeconnect.enable = true;
     direnv = {
       enable = true;
       direnvrcExtra = ''

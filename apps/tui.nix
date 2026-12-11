@@ -68,7 +68,8 @@
         batman
         batgrep
         batwatch
-        prettybat
+        # rustfmt drags in the whole rustc toolchain (~1 GiB)
+        (prettybat.override {withRustFmt = false;})
       ];
     };
   };

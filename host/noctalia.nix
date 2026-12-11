@@ -14,4 +14,9 @@
     systemd.enable = true;
     recommendedServices.enable = true;
   };
+
+  # The flake module sets Type=notify, but the nixpkgs build above never sends
+  # READY=1, so systemd times out after ~90s and restarts the shell in a loop
+  # (bar reloads, apps like helium crash). Drop back to a plain service.
+  systemd.user.services.noctalia.serviceConfig.Type = lib.mkForce "simple";
 }

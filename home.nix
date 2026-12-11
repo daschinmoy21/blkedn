@@ -22,11 +22,12 @@
 
   home.packages = with pkgs; [
     eog
+    pinta
     inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
-    inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
     inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
 
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
+    inputs.delta.packages.${pkgs.stdenv.hostPlatform.system}.delta
 
     # migrated from nix profile
     fastfetch
@@ -39,6 +40,7 @@
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.ccusage
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.omp
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-app # desktop app (wraps herdr-core)
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
   ];
 

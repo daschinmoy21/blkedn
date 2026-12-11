@@ -437,19 +437,51 @@ cmd_clients() {
   wifi="$(resolve_wifi)" || fail "no wifi iface"
   is_active "$CONN_NAME" || fail "hotspot is down"
 
-  if have iw; then
-    local dump
-    dump="$(iw dev "$wifi" station dump 2>/dev/null || true)"
-    if [[ -z "$dump" ]]; then
-      info "no stations associated (or driver does not report them)"
-      return 0
-    fi
-    printf '%s\n' "$dump"
+  have iw || fail "iw not found (needed to list connected devices)"
+
+  local dump
+  dump="$(iw dev "$wifi" station dump)" || fail "could not read connected devices from $wifi"
+  if [[ -z "$dump" ]]; then
+    info "no devices connected"
+    return 0
   fi
 
-  # ARP/neighbors on the shared subnet (usually 10.42.0.0/24)
-  info "neighbors on AP interface:"
-  ip neigh show dev "$wifi" 2>/dev/null || true
+  # Stations are who is connected now; NM's dnsmasq leases supply the device
+  # names but keep entries for devices that have left, so they only annotate.
+  local leases="/var/lib/NetworkManager/dnsmasq-${wifi}.leases"
+  [[ -r "$leases" ]] || leases=/dev/null
+
+  awk '
+    function ago(s) {
+      if (s >= 3600) return int(s / 3600) "h " int(s % 3600 / 60) "m"
+      if (s >= 60) return int(s / 60) "m"
+      return s "s"
+    }
+    function grow(col, val) { if (length(val) > w[col]) w[col] = length(val) }
+    function row(a, b, c, d, e) {
+      printf "%-*s  %-*s  %-*s  %-*s  %s\n", w[1], a, w[2], b, w[3], c, w[4], d, e
+    }
+    ARGIND == 1 { lease_ip[tolower($2)] = $3; lease_name[tolower($2)] = $4; next }
+    ARGIND == 2 { if ($2 == "lladdr") neigh_ip[tolower($3)] = $1; next }
+    $1 == "Station" { mac[++n] = tolower($2); next }
+    $1 == "signal:" { sig[n] = $2 " dBm"; next }
+    $1 == "connected" && $2 == "time:" { up[n] = ago($3); next }
+    END {
+      w[1] = length("DEVICE"); w[2] = length("IP"); w[3] = length("MAC"); w[4] = length("SIGNAL")
+      for (i = 1; i <= n; i++) {
+        m = mac[i]
+        name[i] = lease_name[m]
+        if (name[i] == "" || name[i] == "*") name[i] = "(unknown)"
+        ip[i] = (m in lease_ip) ? lease_ip[m] : neigh_ip[m]
+        if (ip[i] == "") ip[i] = "-"
+        if (sig[i] == "") sig[i] = "-"
+        if (up[i] == "") up[i] = "-"
+        grow(1, name[i]); grow(2, ip[i]); grow(3, m); grow(4, sig[i])
+      }
+      row("DEVICE", "IP", "MAC", "SIGNAL", "CONNECTED")
+      for (i = 1; i <= n; i++) row(name[i], ip[i], mac[i], sig[i], up[i])
+    }
+  ' "$leases" <(ip neigh show dev "$wifi" 2>/dev/null || true) <(printf '%s\n' "$dump")
 }
 
 cmd_config_show() {
@@ -585,7 +617,7 @@ cmd_tui() {
         "Start hotspot (up)" \
         "Stop hotspot (down)" \
         "Status" \
-        "Show clients" \
+        "Connected devices" \
         "Edit SSID" \
         "Edit password" \
         "Band (5 GHz / 2.4 GHz)" \
@@ -611,7 +643,7 @@ cmd_tui() {
         cmd_status || true
         read -r -p "press enter..." _
         ;;
-      "Show clients")
+      "Connected devices")
         cmd_clients || true
         read -r -p "press enter..." _
         ;;
@@ -698,7 +730,7 @@ Usage:
   hotspot up              Start hotspot (NAT share, like Windows Mobile Hotspot)
   hotspot down            Stop hotspot
   hotspot status          Show status
-  hotspot clients         List associated clients
+  hotspot clients         List connected devices (name, IP, MAC, signal, time)
   hotspot tui             Interactive menu (nmtui-style, uses fzf if available)
   hotspot config          Show config (password redacted)
   hotspot config --show-secrets
