@@ -244,11 +244,11 @@ in {
       # nvf now loads nixpkgs' avante-nvim directly as a lazy plugin, so patch it here.
       lazy.plugins."avante.nvim".package = lib.mkForce (pkgs.vimPlugins.avante-nvim.overrideAttrs (old: {
         dependencies = (old.dependencies or []) ++ [mega-cmdparse];
-        # <leader>ae with ACP agents: upstream empty-prompt fix + never wipe the selection.
+        # <leader>ae with ACP agents: never wipe the selection. The empty-prompt fix
+        # (avante-acp-edit-empty-prompt.patch, upstream PR #3218) is in nixpkgs' avante now.
         patches =
           (old.patches or [])
           ++ [
-            ./avante-acp-edit-empty-prompt.patch
             ./avante-edit-keep-selection.patch
           ];
       }));

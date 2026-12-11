@@ -11,7 +11,7 @@
       build = "nh os switch -U bitchord-appimage /home/crimxnhaze/blkedn";
       update = "nh os switch -u -a /home/crimxnhaze/blkedn";
       preview = "nh os test -n /home/crimxnhaze/blkedn";
-      scrub = "nh clean all --keep 2 --keep-since 0s";
+      scrub = "nh clean all --keep 5 --keep-since 0s";
       sweep = "nix-collect-garbage -v";
       assess = "nix-collect-garbage -v --dry-run";
     };

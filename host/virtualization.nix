@@ -80,6 +80,7 @@
   # Kernel modules for KVM and VFIO
   boot.kernelModules = ["kvm-intel" "vfio-pci"];
 
-  # Kernel params for Intel IOMMU
-  boot.kernelParams = ["intel_iommu=on" "iommu=pt"];
+  # Kernel params for Intel IOMMU. No iommu=pt: Easy Anti-Cheat requires
+  # iommu.passthrough=0 (gaming/fortnite.nix).
+  boot.kernelParams = ["intel_iommu=on"];
 }

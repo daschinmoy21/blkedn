@@ -15,6 +15,7 @@
     ./hw/sleep.nix
     ./hw/laptop-keyboard.nix
     ./host/virtualization.nix
+    ./gaming/fortnite.nix
   ];
 
   # NOTE: do NOT override openldap here. It sits under easyeffects via
@@ -65,7 +66,7 @@
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
-  boot.loader.systemd-boot.configurationLimit = 2;
+  boot.loader.systemd-boot.configurationLimit = 5;
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Use latest kernel.

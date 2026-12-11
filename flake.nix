@@ -49,6 +49,10 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # Newer nixpkgs used only for the official Epic Games Launcher (gaming/fortnite.nix),
+    # so the rest of the system stays on the nixpkgs above.
+    nixpkgs-epic.url = "github:nixos/nixpkgs/nixos-unstable";
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -135,6 +139,8 @@
     packages.${system} = {
       t3code-nightly = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/t3code-nightly.nix {};
       ai-usagebar = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/ai-usagebar.nix {};
+      # `nix-update --flake ublue-kernel --use-update-script` bumps pkgs/ublue-kernel/sources.json.
+      ublue-kernel = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/ublue-kernel {};
     };
 
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
