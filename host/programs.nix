@@ -96,6 +96,7 @@ in {
     code-cursor
     feishin
     chromium
+    nyxt
 
     pear-desktop
 
