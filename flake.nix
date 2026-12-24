@@ -152,6 +152,8 @@
       ai-usagebar = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/ai-usagebar.nix {};
       # `nix-update --flake ublue-kernel --use-update-script` bumps pkgs/ublue-kernel/sources.json.
       ublue-kernel = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/ublue-kernel {};
+      # Orca (orca.dev); installed with `nix profile add ~/blkedn#orca-ide` for now.
+      orca-ide = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/orca-ide.nix {};
     };
 
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
