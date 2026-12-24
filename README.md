@@ -18,7 +18,7 @@ Minimal, reinstall-reproducible NixOS flake. `main` and `clean-repro` point at t
 - **WM**: niri + custom keybinds (Noctalia IPC)
 - **Editor**: nvf (Neovim); duplicate `programs.neovim` disabled
 - **Login**: SDDM + qylock theme (Wayland), GNOME Keyring auto-unlocked via PAM so Electron apps can save sign-ins
-- **AI tooling**: one `llm-agents` flake input (numtide, cached at `cache.numtide.com`) provides claude-code, codex, pi, omp, ccusage, herdr and grok-bot. A second instance that follows our nixpkgs is used only for the Electron apps (claude-desktop, hermes-desktop), because an older glibc cannot load system Mesa (blank window).
+- **AI tooling**: one `llm-agents` flake input (numtide, cached at `cache.numtide.com`) provides claude-code, codex, pi, omp, ccusage, herdr and grok-bot. A second instance that follows our nixpkgs is used only for claude-desktop (Electron), because an older glibc cannot load system Mesa (blank window). hermes-desktop comes from the `hermes-agent` input, upstream's own flake.
 - **Packaged locally** (`pkgs/`, wired as overlays in `configuration.nix`): `t3code-nightly`, `tldraw-offline`, `recordly`, `aula-f75` (AULA F75 keyboard tool; config in `keyboard/`)
 - **Ghostty**: config left unmanaged so Noctalia can write its theme into it
 
