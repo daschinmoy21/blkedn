@@ -197,18 +197,9 @@ in {
     brave-origin
     winboat
     opencode-desktop
-    # hermes-agent pins prompt-toolkit/markdown with ==; our nixpkgs moved past
-    # them (3.0.53 / 3.10.3). Drop once llm-agents relaxes these upstream.
-    (inputs.llm-agents-desktop.packages.${system}.hermes-desktop.override {
-      hermes-agent = let
-        hermes = inputs.llm-agents-desktop.packages.${system}.hermes-agent;
-      in
-        hermes.override {
-          hermes-agent-unwrapped = hermes.unwrapped.overridePythonAttrs (old: {
-            pythonRelaxDeps = (old.pythonRelaxDeps or []) ++ ["prompt_toolkit" "markdown"];
-          });
-        };
-    })
+    # Hermes desktop from upstream's own flake (`hermes-agent` input in flake.nix);
+    # llm-agents lags behind Hermes releases.
+    inputs.hermes-agent.packages.${system}.desktop
 
     # manage / query binary caches (`cachix use …` when experimenting)
     cachix

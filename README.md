@@ -18,7 +18,7 @@ Minimal, reinstall-reproducible NixOS flake. `main` and `clean-repro` point at t
 - **WM**: niri + custom keybinds (Noctalia IPC)
 - **Editor**: nvf (Neovim); duplicate `programs.neovim` disabled
 - **Login**: SDDM + qylock theme (Wayland), GNOME Keyring auto-unlocked via PAM so Electron apps can save sign-ins
-- **AI tooling**: one `llm-agents` flake input (numtide, cached at `cache.numtide.com`) provides claude-code, codex, pi, omp, ccusage, herdr and grok-bot. A second instance that follows our nixpkgs is used only for the Electron apps (claude-desktop, hermes-desktop), because an older glibc cannot load system Mesa (blank window).
+- **AI tooling**: one `llm-agents` flake input (numtide, cached at `cache.numtide.com`) provides claude-code, codex, pi, omp, ccusage, herdr and grok-bot. A second instance that follows our nixpkgs is used only for claude-desktop (Electron), because an older glibc cannot load system Mesa (blank window). hermes-desktop comes from the `hermes-agent` input, upstream's own flake.
 - **Packaged locally** (`pkgs/`, wired as overlays in `configuration.nix`): `t3code-nightly`, `tldraw-offline`, `recordly`, `aula-f75` (AULA F75 keyboard tool; config in `keyboard/`)
 - **Ghostty**: config left unmanaged so Noctalia can write its theme into it
 
@@ -51,7 +51,7 @@ sudo passwd crimxnhaze
 - Binary caches are pre-configured (see **Binary caches** below) so rebuilds prefer substitutes over compiling.
 - Lock: run `qylock-lock` or bind it to a key (`Mod+Alt+L`).
 - Walls live on SSD2 (`~/walls` → `SSD2/walls`); not in git.
-- NVIDIA + Intel PRIME offload configured (`hw/nvidia.nix`); AMD video driver removed.
+- NVIDIA in dGPU-only mode (`hw/nvidia.nix`, BIOS mux on Discrete); the PRIME block for hybrid mode is kept there, commented out. AMD video driver removed.
 - Fish aliases are pure (no `--impure`); `nh` flakes are explicit.
 
 ### Structure
@@ -69,7 +69,7 @@ host/
   virtualization.nix — libvirt, Docker, Podman, IOMMU
   user-settings.nix  — user, groups, session env
 hw/
-  nvidia.nix       — NVIDIA + Intel PRIME offload
+  nvidia.nix       — NVIDIA, dGPU-only mux
   sleep.nix        — S3 sleep fixes
 pkgs/              — local packages (t3code-nightly, tldraw-offline, recordly, aula-f75)
 keyboard/          — AULA F75 keyboard config

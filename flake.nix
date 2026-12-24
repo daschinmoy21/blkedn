@@ -115,18 +115,29 @@
       flake = false;
     };
 
-    # claude-code, claude-desktop, grok-bot, codex, pi, omp, ccusage, herdr,
-    # hermes-desktop. No nixpkgs follow so builds hit cache.numtide.com.
+    # claude-code, grok-bot, codex, pi, omp, ccusage, herdr.
+    # No nixpkgs follow so builds hit cache.numtide.com.
     llm-agents.url = "github:numtide/llm-agents.nix";
 
-    # Second instance following our nixpkgs, used ONLY for claude-desktop and
-    # hermes-desktop: the
+    # Second instance following our nixpkgs, used ONLY for claude-desktop: the
     # Electron app dlopens system Mesa, and llm-agents' older glibc (2.42) cannot
     # load it (GLIBC_2.43 not found -> blank window). Everything else stays on
     # the cached llm-agents above.
     llm-agents-desktop = {
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Hermes desktop straight from upstream's own flake: llm-agents lags behind
+    # releases. Its nixpkgs is pinned to the rev in upstream's own flake.lock:
+    # their patchelf patch targets 0.19.2, and our nixpkgs is back on 0.15.2
+    # (hunks fail). That rev has glibc 2.44, new enough for system Mesa.
+    # Bump: edit the tag, copy nodes.nixpkgs.locked.rev from that tag's
+    # flake.lock into the hermes-nixpkgs url, then `nix flake update hermes-agent hermes-nixpkgs`.
+    hermes-nixpkgs.url = "github:NixOS/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent/v1.0.2";
+      inputs.nixpkgs.follows = "hermes-nixpkgs";
     };
   };
 
@@ -141,6 +152,8 @@
       ai-usagebar = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/ai-usagebar.nix {};
       # `nix-update --flake ublue-kernel --use-update-script` bumps pkgs/ublue-kernel/sources.json.
       ublue-kernel = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/ublue-kernel {};
+      # Orca (orca.dev); installed with `nix profile add ~/blkedn#orca-ide` for now.
+      orca-ide = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/orca-ide.nix {};
     };
 
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {

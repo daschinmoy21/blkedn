@@ -197,7 +197,9 @@
 
     samba = {
       enable = true;
-      openFirewall = true;
+      # No shares are defined, and wlp0s20f3 is also campus Wi-Fi. tailscale0 is a
+      # trusted interface, so SMB still works over the tailnet.
+      openFirewall = false;
       usershares = {
         enable = true;
         group = "samba";
