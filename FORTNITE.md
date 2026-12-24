@@ -55,8 +55,8 @@ mokutil --sb-state                       # SecureBoot enabled
 ### 4. Play
 
 Open the **Epic Games Launcher** (Epic's official Linux launcher, `epic-games-launcher`
-from the `nixpkgs-epic` input), install Fortnite and run it on the dGPU
-(`nvidia-offload`). The launcher downloads GE-Proton itself. The first launch
+from the `nixpkgs-epic` input), install Fortnite and run it.
+The launcher downloads GE-Proton itself. The first launch
 installs Epic's anti-cheat service;
 `gaming/fortnite.nix` creates the `/usr/lib/systemd/system` and `/usr/local/bin`
 directories it writes to. Accept the polkit prompt.

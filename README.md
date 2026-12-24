@@ -51,7 +51,7 @@ sudo passwd crimxnhaze
 - Binary caches are pre-configured (see **Binary caches** below) so rebuilds prefer substitutes over compiling.
 - Lock: run `qylock-lock` or bind it to a key (`Mod+Alt+L`).
 - Walls live on SSD2 (`~/walls` → `SSD2/walls`); not in git.
-- NVIDIA + Intel PRIME offload configured (`hw/nvidia.nix`); AMD video driver removed.
+- NVIDIA in dGPU-only mode (`hw/nvidia.nix`, BIOS mux on Discrete); the PRIME block for hybrid mode is kept there, commented out. AMD video driver removed.
 - Fish aliases are pure (no `--impure`); `nh` flakes are explicit.
 
 ### Structure
@@ -69,7 +69,7 @@ host/
   virtualization.nix — libvirt, Docker, Podman, IOMMU
   user-settings.nix  — user, groups, session env
 hw/
-  nvidia.nix       — NVIDIA + Intel PRIME offload
+  nvidia.nix       — NVIDIA, dGPU-only mux
   sleep.nix        — S3 sleep fixes
 pkgs/              — local packages (t3code-nightly, tldraw-offline, recordly, aula-f75)
 keyboard/          — AULA F75 keyboard config

@@ -127,7 +127,7 @@ test -f ~/walls/katana.png && echo walls ok
 | Shell | Noctalia v5 (binary cache, NixOS module — not Home Manager) |
 | Lock | qylock (`Mod+Alt+L` → `qylock-lock`) |
 | Login | SDDM + qylock theme (same theme as lock) |
-| GPU | NVIDIA PRIME + Intel (see `hw/nvidia.nix`) |
+| GPU | NVIDIA, dGPU-only; set the BIOS mux to Discrete (see `hw/nvidia.nix`) |
 | Editor | nvf Neovim |
 
 ### 6. Still manual / later
