@@ -15,6 +15,9 @@
   # networking.wireless.enable = true;
   systemd.services.NetworkManager-wait-online.enable = false;
 
+  # HM activation runs before login; stop its temporary gvfsd from mounting ~/.gvfs
+  systemd.services.home-manager-crimxnhaze.environment.GVFS_DISABLE_FUSE = "1";
+
   # Enable System Bluetooth
   hardware.bluetooth = {
     enable = true;
